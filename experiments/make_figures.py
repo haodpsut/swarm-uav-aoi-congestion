@@ -76,16 +76,20 @@ def _col(w, h):
 plt.rcParams.update({
     "figure.dpi": 200,
     "savefig.dpi": 600,          # crisp high-res PNG previews
-    "font.size": 11,
-    "axes.labelsize": 12,
-    "axes.titlesize": 12,
-    "xtick.labelsize": 9,
-    "ytick.labelsize": 9,
-    "legend.fontsize": 8.5,
+    # R1-1 (vong 3): mot ho phong va mot bo co chu cho MOI hinh, cung ho phong voi bai
+    # (Times qua STIX), ve dung kho mot cot nen co chu in ra bang dung so o day.
+    "font.size": 9,
+    "axes.labelsize": 9,
+    "axes.titlesize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
     "axes.linewidth": 0.8,
     "lines.linewidth": 1.8,
     "figure.autolayout": False,
-    "font.family": "DejaVu Sans",
+    "font.family": "serif",
+    "font.serif": ["STIXGeneral"],
+    "mathtext.fontset": "stix",
     # Embed TrueType fonts so the vector PDF is portable and text stays selectable.
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
@@ -155,7 +159,7 @@ def fig_des():
             label="DES, deterministic (real)")
 
     ax.set_yscale("log")
-    ax.set_xlabel(r"Station utilisation $\rho$")
+    ax.set_xlabel(r"Station utilization $\rho$")
     ax.set_ylabel("Mean queue wait (s)")
     style_axes(ax)
 
@@ -167,15 +171,15 @@ def fig_des():
     oi = int(np.argmin(np.abs(rho - 0.55)))
     ax.annotate("open M/M/c\noverpredicts " + r"$\approx %.0f\times$" % mmc_over,
                 xy=(rho[oi], mmc[oi]), xytext=(rho[oi], mmc.max() * 1.85),
-                fontsize=8.5, color=OI["verm"], ha="center", va="bottom",
+                fontsize=8, color=OI["verm"], ha="center", va="bottom",
                 bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1),
                 arrowprops=dict(arrowstyle="->", color=OI["verm"], lw=0.9))
 
     # Blue callout (left): colour-coded label parked in the empty pocket that sits
-    # above all series at low utilisation, so no leader is needed and none crosses.
+    # above all series at low utilization, so no leader is needed and none crosses.
     ax.text(0.245, 300, "finite-source matches\nDES within "
             + r"$\approx %.0f\%%$" % fs_err,
-            fontsize=8.5, color=OI["blue"], ha="left", va="center",
+            fontsize=8, color=OI["blue"], ha="left", va="center",
             bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1))
 
     leg = ax.legend(loc="lower right", frameon=True, fontsize=8,
@@ -247,7 +251,7 @@ def fig_prop1_phys():
     sm = ScalarMappable(norm=norm, cmap=cmap)
     sm.set_array([])
     cb = fig.colorbar(sm, ax=ax, pad=0.02)
-    cb.set_label("charging ports $c$", fontsize=9)
+    cb.set_label("charging ports $c$", fontsize=8)
     cb.set_ticks(cs)
     cb.ax.tick_params(labelsize=8)
     save(fig, "fig_prop1_phys.png")
@@ -279,7 +283,7 @@ def fig_mstar():
     # size cap" tag); leader drops onto the rising curve, crossing no data.
     ax.annotate("provisioning law:\n$M^\\ast$ grows with capacity",
                 xy=(cap[3], ms[3]), xytext=(cap[0] + 0.02, cap_cap + 1.5),
-                fontsize=8.5, color=ACCENT, ha="left", va="center",
+                fontsize=8, color=ACCENT, ha="left", va="center",
                 arrowprops=dict(arrowstyle="->", color=ACCENT, lw=1.0))
 
     ax.set_xlabel(r"Charging capacity $c\,\mu$ (charges/min)")
@@ -329,7 +333,7 @@ def fig_prop2():
 
     ax.set_title("Traffic-driven placement lowers peak AoI\n"
                  "mean $-%.1f\\%%$, sites differ on %d/%d"
-                 % (mean_gain, n_differ, n), fontsize=9.5)
+                 % (mean_gain, n_differ, n), fontsize=8.5)
     ax.legend(loc="lower right", frameon=False, fontsize=8)
     save(fig, "fig_prop2.png")
 
@@ -360,10 +364,10 @@ def fig_crossover():
 
     # annotate the widening gain at both ends
     ax.annotate(r"$+%.1f\%%$" % gain[0], xy=(L[0], (prop[0] + cov[0]) / 2),
-                xytext=(L[0] + 0.4, (prop[0] + cov[0]) / 2 - 3), fontsize=8.5,
+                xytext=(L[0] + 0.4, (prop[0] + cov[0]) / 2 - 3), fontsize=8,
                 color=ACCENT)
     ax.annotate(r"$+%.1f\%%$" % gain[-1], xy=(L[-1], (prop[-1] + cov[-1]) / 2),
-                xytext=(L[-1] - 4.5, (prop[-1] + cov[-1]) / 2 + 2), fontsize=8.5,
+                xytext=(L[-1] - 4.5, (prop[-1] + cov[-1]) / 2 + 2), fontsize=8,
                 color=ACCENT, fontweight="bold")
     ax.annotate("gap widens as\ntravel dominates",
                 xy=(L[-2], (prop[-2] + cov[-2]) / 2),
@@ -416,14 +420,14 @@ def fig_ablation():
                 ha="center", va="bottom", fontsize=8)
 
     ax.set_xticks(range(len(order)))
-    ax.set_xticklabels(labels, rotation=25, ha="right", fontsize=8.5)
+    ax.set_xticklabels(labels, rotation=25, ha="right", fontsize=8)
     ax.set_ylabel("Peak AoI (min)")
     ax.set_ylim(0, max(vals) * 1.18)
     style_axes(ax, grid_axis="y")
 
     ax.set_title("Ablation at $L{=}15$ km\n"
                  "CETSP $+%.1f\\%%$, contention-aware placement $+%.1f\\%%$"
-                 % (cetsp_gain, place_gain), fontsize=9)
+                 % (cetsp_gain, place_gain), fontsize=8)
     save(fig, "fig_ablation.png")
 
 

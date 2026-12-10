@@ -1,11 +1,11 @@
 truong,gia_tri
-thiet_bi,cuda
-gpu,NVIDIA GeForce RTX 4090
-torch,2.6.0+cu124
-cuda,12.4
-python,3.11.16
-may,sol1
-nhan_cpu,80
+thiet_bi,cpu
+gpu,khong co
+torch,2.8.0
+cuda,khong
+python,3.9.6
+may,Agentras-MacBook-Pro.local
+nhan_cpu,10
 lr,8.0
 iters,400
 reorder_rounds,3

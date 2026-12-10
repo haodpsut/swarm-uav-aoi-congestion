@@ -82,8 +82,10 @@ def peak_aoi(states, sites, ports, assign, mu, tau_charge, V, reach_budget=None)
     return peak
 
 
-def nearest_assign(states, sites):
-    return [min(range(len(sites)), key=lambda s: math.dist(st["centroid"], sites[s]))
+def nearest_assign(states, sites, ports=None):
+    # Only stations with at least one port can take a UAV (a portless site is closed).
+    open_ = [s for s in range(len(sites)) if ports is None or ports[s] > 0]
+    return [min(open_, key=lambda s: math.dist(st["centroid"], sites[s]))
             for st in states]
 
 
@@ -113,7 +115,9 @@ def _port_splits(total, bins):
     if bins == 1:
         yield (total,)
         return
-    for x in range(1, total - bins + 2):
+    # A bin may get zero ports: that site is then closed, so subsets of exactly S_max
+    # sites also cover every design with fewer open stations (Section V-D).
+    for x in range(0, total + 1):
         for rest in _port_splits(total - x, bins - 1):
             yield (x,) + rest
 
@@ -131,7 +135,7 @@ def strategy_traffic(states, cands, S_max, C_tot, mu, tau_charge, V, reach_budge
     for combo in itertools.combinations(range(len(cands)), S_max):
         sites = [cands[j] for j in combo]
         for ports in _port_splits(C_tot, S_max):
-            assign0 = nearest_assign(states, sites)
+            assign0 = nearest_assign(states, sites, ports)
             assign, val = greedy_balance(states, sites, list(ports), mu, tau_charge, V, assign0, reach_budget)
             if best is None or val < best["aoi"]:
                 best = dict(aoi=val, sites=sites, ports=list(ports), assign=assign, combo=combo)
