@@ -34,17 +34,15 @@ Two ideas carry the paper:
      (minimum detour). The coverage-optimal placement is provably suboptimal.
 
 A block-coordinate solver with a **GPU close-enough-TSP trajectory optimizer**
-realizes the gains, reducing peak AoI by up to 12.6% over a strong single-station
-baseline (Wilcoxon `p < 1e-4`).
+realizes the gains. With recharge reachability enforced for every method (two
+stations allow up to a 6 km field), it reduces peak AoI by 4.1% to 5.8% against a
+single pooled station and by 11.7% to 14.6% against a coverage-optimal placement
+under the analytic model; a full-system simulation gives smaller gains, 2.6% to 7.1%
+and 4.4% to 8.5%. Larger fields are studied under assumed reachability.
 
 ## Repository layout
 
 ```
-paper/                 LaTeX source (IEEE IoT-J format)
-  main.tex             entry point; sections/ and figs/ are \input
-  sections/            intro, related, formulation, analysis, solver, experiments, conclusion
-  figs/                TikZ flow figures (system model, solver)
-  refs.bib             33 references
 src/
   queue_model.py       finite-source (machine-repair) queue Wq; retired open M/M/c
   energy.py            rotary-wing propulsion power (Zeng 2019)
@@ -59,6 +57,8 @@ experiments/
   prop2_placement.py   Proposition 2 (placement inversion)
   joint_solver.py      joint solver vs baselines: crossover sweep + ablation
   make_figures.py      renders all result figures from the CSVs
+  r3/                  third-revision experiments and their table emitters
+  r4/count_loop_overrun.py  loops longer than one charge (Supplementary S-VII)
 results/               CSV outputs and figures from the RTX 4090 run
 ```
 
