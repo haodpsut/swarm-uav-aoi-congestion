@@ -1,6 +1,6 @@
 # Congestion-Aware Joint Charging-Station Placement, Capacity, and Swarm-UAV Trajectory Design for Age-Optimal Data Collection
 
-Reference implementation and paper for a study on keeping Internet of Things data
+Reference implementation for a study on keeping Internet of Things data
 fresh with a swarm of energy-limited UAVs that recharge at a small number of
 shared, multi-port charging stations.
 
@@ -64,37 +64,36 @@ results/               CSV outputs and figures from the RTX 4090 run
 
 ## Reproducing the results
 
-The analysis is CPU-only except the CETSP trajectory optimizer, which uses the
-GPU when available (and falls back to CPU otherwise). Environment is conda-only.
+All numbers of the current manuscript were generated on one machine (Apple M5,
+CPU only, PyTorch 2.8.0, Python 3.9.6). The CETSP trajectory optimizer uses a GPU
+when one is available and falls back to the CPU otherwise. Seeds are fixed, so runs
+are deterministic; across platforms the last digits may differ.
 
 ```bash
 conda env create -f environment.yml
 conda activate swarm-uav-aoi
 
-python experiments/des_validation.py        # queue model vs DES (6x / 4%)
-python experiments/validate_prop1_phys.py   # M* = [4,6,9,12,17,20,20]
-python experiments/prop2_placement.py       # traffic beats coverage 20/20
-python experiments/joint_solver.py          # crossover + ablation (GPU CETSP)
-python experiments/make_figures.py          # figures -> results/*.png
+# every experiment of the paper, then the LaTeX tables, macros and figures
+zsh experiments/r3/chay_lai_mac.sh
+
+# third-revision experiments (feasibility, full-system simulation, port scarcity, ...)
+# one command per script, listed in experiments/r3/README.md
+
+# loops longer than one charge (Supplementary S-VII), a few minutes on a CPU
+python3 experiments/r4/count_loop_overrun.py
 ```
 
-Seeds are fixed, so runs are deterministic and reproduce the numbers in the
-paper (up to floating-point last digits across platforms).
+The LaTeX tables and macros the manuscript reads are written to `results/tables/`,
+and the figures to `results/*.pdf`. The manuscript itself is not part of this
+repository.
 
 ### GPU note
 
-On the RTX 4090 server the NVIDIA driver supports up to CUDA 12.5, so install the
-matching PyTorch build if the default wheel reports a driver mismatch:
+On a CUDA machine, install the PyTorch build that matches the NVIDIA driver if the
+default wheel reports a driver mismatch, for example:
 
 ```bash
 pip install torch --index-url https://download.pytorch.org/whl/cu124
-```
-
-## Building the paper
-
-```bash
-cd paper
-pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
 
 ## License

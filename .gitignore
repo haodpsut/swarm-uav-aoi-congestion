@@ -13,3 +13,4 @@ results/*.png
 
 # manuscript drafts and reviewer correspondence are not part of the artifact
 paper/
+results/logs/
